@@ -25,15 +25,19 @@ def create_app(test_config=None):
         os.makedirs(app.instance_path)
     except OSError:
         pass
-
-    @app.route("/hello")
-    def hello():
-        return "Hello, World!"
-
-    # register the database commands
+    
     from . import db
+    if not os.path.exists(app.config["DATABASE"]):
+        with app.app_context():
+            db.init_db()
+        @app.route("/hello")
+        def hello():
+            return "Hello, World!"
 
-    db.init_app(app)
+        # register the database commands
+        from . import db
+
+        db.init_app(app)
 
     # apply the blueprints to the app
     from . import auth
